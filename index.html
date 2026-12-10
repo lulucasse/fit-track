@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="theme-color" content="#0b0b0d">
+  <link rel="icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <title>FIT TRACK</title>
+  <style>
+    :root{color-scheme:dark}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;background:#0b0b0d;color:#fff;font:16px -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 14px calc(90px + env(safe-area-inset-bottom))}
+    h1{font-size:30px;margin:18px 0 12px}
+    h3{margin:0 0 8px;font-size:16px}
+    .c{background:#1b1b1f;border-radius:18px;padding:14px;margin:10px 0}
+    .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .g .c{margin:0}
+    .big{font-size:26px;font-weight:700}
+    small,.m{color:#98989f}
+    .ok{color:#c6f432}
+    .ko{color:#ff9f43}
+    input,select,button{font:inherit;font-size:16px;border:0;border-radius:12px;padding:11px;background:#2a2a30;color:#fff;width:100%;min-width:0;margin:3px 0}
+    button{font-weight:600}
+    button:active{transform:scale(.97)}
+    .p{background:#c6f432;color:#000}
+    .r{display:flex;gap:6px;align-items:center}
+    .x{width:44px;flex:none}
+    nav{position:fixed;z-index:10;left:0;right:0;bottom:0;display:flex;background:#151518f2;padding:6px 4px env(safe-area-inset-bottom)}
+    nav button{background:none;font-size:11px;color:#98989f;padding:8px 0}
+    nav .on{color:#c6f432}
+    svg{width:100%;height:auto}
+  </style>
+</head>
+<body>
+  <main id="v"></main>
+  <nav id="n"></nav>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
