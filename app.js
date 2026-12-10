@@ -1,4 +1,4 @@
-let S,idb,tab='Accueil',sel='',filt={q:'',mu:'',cat:''},T={d:90,left:90,end:0},ac,A=[],B='';
+let S,idb,tab='Accueil',sel='',filt={q:'',mu:'',cat:''},T={d:90,left:90,end:0},ac,A=[],B='',installPrompt;
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const num=s=>{const n=parseFloat(String(s).replace(',','.'));return isFinite(n)?n:''};
@@ -56,8 +56,10 @@ Corps(){const P=byD(S.poids),M=byD(S.mens);
  card('Poids',(P.length?`Premier ${fmt(P[0].v)} · Dernier ${fmt(P.at(-1).v)} · Variation ${fmt(P.at(-1).v-P[0].v)} kg`:'')+chart(P.map(p=>[fr(p.d),p.v]))+hist('poids',S.poids,x=>fmt(x.v)+' kg '+esc(x.c)))+
  card('Mensurations ('+S.set.m+')',`<input type="date" id="md" value="${iso()}">${MES.map((m,i)=>`<input id="m${i}" inputmode="decimal" placeholder="Tour de ${m.toLowerCase()}">`).join('')}<input id="mc" placeholder="Commentaire">${btn('Enregistrer','addM()','p')}`)+
  card('Évolution',MES.map(m=>{const h=M.filter(x=>x.v[m]!=null);return h.length?`<p>${m} : ${fmt(h[0].v[m])} → <b>${fmt(h.at(-1).v[m])}</b></p>${chart(h.map(x=>[fr(x.d),x.v[m]]))}`:''}).join('')+hist('mens',S.mens,x=>Object.entries(x.v).map(([k,v])=>k+' '+v).join(', ')+' '+esc(x.c)))},
-Plus(){const u=(l,k,type='text')=>`<small>${l}</small><input type="${type}" value="${esc(S.set[k])}" onchange="if(this.value){S.set['${k}']=this.value;save()}">`;
- return card('Sauvegarde',btn('Exporter mes données','exp()','p')+`<small>Importer (remplace tout)</small><input type="file" accept=".json" onchange="imp(this.files[0])"><small>Dernier export : ${S.last?fr(S.last):'jamais'}</small>`)+
+Plus(){const u=(l,k,type='text')=>`<small>${l}</small><input type="${type}" value="${esc(S.set[k])}" onchange="if(this.value){S.set['${k}']=this.value;save()}">`,
+ installed=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ return card('Installer FIT TRACK',installed?'<small>L’application est déjà installée sur cet appareil.</small>':(installPrompt?btn('Installer l’application','installApp()','p'):'<small>iPhone : dans Safari, touche Partager puis « Sur l’écran d’accueil ».<br>Android : dans Chrome, ouvre ⋮ puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».</small>'))+
+ card('Sauvegarde',btn('Exporter mes données','exp()','p')+`<small>Importer (remplace tout)</small><input type="file" accept=".json" onchange="imp(this.files[0])"><small>Dernier export : ${S.last?fr(S.last):'jamais'}</small>`)+
  card('Bibliothèque ('+S.ex.length+')',`<input placeholder="Rechercher" value="${esc(filt.q)}" onchange="filt.q=this.value;render()"><div class="r">${['mu','cat'].map(k=>`<select onchange="filt.${k}=this.value;render()"><option value="">${k=='mu'?'Tous muscles':'Toutes catégories'}</option>${opt([...new Set(S.ex.map(x=>x[k]))],filt[k])}</select>`).join('')}</div>${btn('+ Nouvel exercice','exForm(-1)')}<div id="f"></div>${S.ex.map((x,i)=>x.n.toLowerCase().includes(filt.q.toLowerCase())&&(!filt.mu||x.mu==filt.mu)&&(!filt.cat||x.cat==filt.cat)?`<p onclick="exForm(${i})">${esc(x.n)} ${x.on?'':'<span class="ko">(inactif)</span>'}<br><small>${esc([x.cat,x.mu,x.mat,x.var,x.cv].filter(Boolean).join(' · '))}</small></p>`:'').join('')}`)+
  card('Paramètres',`<small>Charge (l’unité change l’affichage, sans conversion)</small><select onchange="S.set.u=this.value;save()">${opt(['kg','lb'],S.set.u)}</select><small>Mensurations</small><select onchange="S.set.m=this.value;save()">${opt(['cm','in'],S.set.m)}</select>`+u('Début du suivi','start','date')+u('Préfixe des semaines','pre')+u('Numéro de la 1re semaine','num','number')+u('Semaines dans les graphiques','nb','number'))}};
 function render(){$('v').innerHTML=`<h1>${tab=='Accueil'?'FIT TRACK':tab}</h1>`+views[tab]();$('n').innerHTML=Object.keys(views).map(t=>btn(t,`tab='${t}';render();scrollTo(0,0)`,t==tab?'on':'')).join('');tick()}
@@ -86,7 +88,9 @@ function setT(s){if(s>0)T={d:s,left:s,end:0};tick()}
 function go(){ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();T.end=Date.now()+(left()||T.d)*1000;tick()}
 function pause(){T.left=left();T.end=0}
 function beep(){navigator.vibrate?.(500);if(!ac)return;[0,.3,.6].forEach(t=>{const o=ac.createOscillator();o.connect(ac.destination);o.frequency.value=880;o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.18)})}
+async function installApp(){if(!installPrompt)return;await installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;render()}
 const rq=indexedDB.open('fittrack',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('s');
 rq.onsuccess=()=>{idb=rq.result;const g=idb.transaction('s').objectStore('s').get('db');g.onsuccess=()=>{S=g.result||structuredClone(SEED);save();render();setInterval(tick,500)}};
 rq.onerror=()=>{$('v').textContent='Stockage indisponible (navigation privée ?).'};
 navigator.storage?.persist?.();navigator.serviceWorker?.register('sw.js');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(S&&tab=='Plus')render()});
